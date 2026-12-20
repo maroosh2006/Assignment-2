@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Assignment 2 - Online Bookstore Management API</title>
+  <style>
+    @page { size: A4; margin: 20mm; }
+    * { box-sizing: border-box; }
+    body { color: #172033; font: 11pt/1.55 Arial, sans-serif; margin: 0; }
+    h1, h2, h3 { color: #163b68; }
+    h1 { font-size: 25pt; line-height: 1.25; }
+    h2 { border-bottom: 1px solid #c9d5e4; font-size: 16pt; margin-top: 24px; padding-bottom: 5px; }
+    h3 { font-size: 12pt; margin-bottom: 4px; }
+    p { margin: 7px 0; }
+    table { border-collapse: collapse; margin: 12px 0; width: 100%; }
+    th, td { border: 1px solid #aebaca; padding: 7px 8px; text-align: left; vertical-align: top; }
+    th { background: #eaf1f8; }
+    code { background: #f0f3f6; padding: 1px 3px; }
+    .cover { align-items: center; display: flex; flex-direction: column; height: 245mm; justify-content: center; text-align: center; }
+    .cover .university { font-size: 15pt; font-weight: bold; letter-spacing: .3px; }
+    .cover .department { font-size: 12pt; margin-top: 5px; }
+    .cover h1 { margin: 45px 0 8px; }
+    .cover .subtitle { font-size: 15pt; font-weight: bold; }
+    .cover .details { line-height: 2; margin-top: 40px; text-align: left; }
+    .page-break { break-before: page; }
+    .note { background: #fff7df; border-left: 4px solid #d99a00; padding: 10px 12px; }
+    .small { color: #536174; font-size: 9pt; }
+    .status { color: #8a4c00; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div class="university">UNIVERSITY OF ENGINEERING &amp; TECHNOLOGY, PESHAWAR</div>
+    <div class="department">Department of Computer Science</div>
+    <h1>Assignment No. 02</h1>
+    <div class="subtitle">Online Bookstore Management API</div>
+    <div class="details">
+      <div><strong>Course:</strong> Web Technologies (CS 224)</div>
+      <div><strong>Instructor:</strong> Mr. Mohammad</div>
+      <div><strong>Student name:</strong> ______________________________</div>
+      <div><strong>Roll / registration number:</strong> ______________________________</div>
+      <div><strong>Section:</strong> ______________________________</div>
+      <div><strong>Submission date:</strong> 20 December 2026</div>
+    </div>
+  </section>
+
+  <section class="page-break">
+    <h2>1. Project overview</h2>
+    <p>
+      This project implements a REST API for managing an online bookstore's book
+      catalogue. It uses Node.js, Express, and MongoDB through Mongoose. Requests
+      and responses use JSON, and the API supports creating, viewing, searching,
+      updating, and deleting book records.
+    </p>
+
+    <h2>2. Environment and data model</h2>
+    <p>
+      The project uses Node.js with Express for HTTP routing, Mongoose for MongoDB
+      connectivity and schema validation, dotenv for local environment settings,
+      and nodemon for development. The database connection string is read from
+      <code>MONGODB_URI</code>; credentials are not included in this report or the
+      submission archive.
+    </p>
+    <table>
+      <thead><tr><th>Book field</th><th>Type</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>title</td><td>String</td><td>Required; trimmed</td></tr>
+        <tr><td>author</td><td>String</td><td>Required; trimmed</td></tr>
+        <tr><td>genre</td><td>String</td><td>Optional</td></tr>
+        <tr><td>price</td><td>Number</td><td>Required; must be non-negative</td></tr>
+        <tr><td>publishedDate</td><td>Date</td><td>Optional</td></tr>
+        <tr><td>inStock</td><td>Boolean</td><td>Defaults to true</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. API routes</h2>
+    <table>
+      <thead><tr><th>Method and path</th><th>Purpose</th><th>Success response</th></tr></thead>
+      <tbody>
+        <tr><td>GET /api/books</td><td>List books; supports author/genre search and page/limit pagination</td><td>200</td></tr>
+        <tr><td>GET /api/books/:id</td><td>Retrieve one book</td><td>200</td></tr>
+        <tr><td>POST /api/books</td><td>Create a book; title, author, and price are required</td><td>201</td></tr>
+        <tr><td>PUT /api/books/:id</td><td>Update a book; title, author, and price are required</td><td>200</td></tr>
+        <tr><td>DELETE /api/books/:id</td><td>Delete a book</td><td>200</td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Middleware and error handling</h2>
+    <p>
+      Request middleware logs the timestamp, HTTP method, and requested path.
+      Unknown paths return a JSON 404 response. Invalid IDs, invalid JSON, and
+      validation errors return JSON 400 responses. Requests for valid but
+      nonexistent book IDs return 404; unexpected server or database errors are
+      logged and return a JSON 500 response.
+    </p>
+  </section>
+
+  <section class="page-break">
+    <h2>5. Search and pagination</h2>
+    <p>
+      The list endpoint accepts case-insensitive <code>author</code> and
+      <code>genre</code> filters, plus <code>page</code> and <code>limit</code>.
+      Page defaults to 1; limit defaults to 10 and is capped at 100. The response
+      contains the matching data and pagination metadata.
+    </p>
+
+    <h2>6. Running the project</h2>
+    <ol>
+      <li>Install Node.js and MongoDB, or configure a MongoDB Atlas database.</li>
+      <li>Open the project folder and run <code>npm install</code>.</li>
+      <li>Copy <code>.env.example</code> to <code>.env</code> and set <code>MONGODB_URI</code>.</li>
+      <li>Run <code>npm start</code>; the default local address is <code>http://localhost:3000</code>.</li>
+      <li>Import <code>postman/Bookstore-API.postman_collection.json</code> into Postman. Run requests in order; the collection creates a test book and removes it at the end.</li>
+      <li>Run <code>npm test</code> to execute the automated API integration test against the configured MongoDB database.</li>
+    </ol>
+
+    <h2>7. Verification results</h2>
+    <p>The automated integration test completed successfully: <strong>1 test passed, 0 failed</strong>.</p>
+    <table>
+      <thead><tr><th>Verified behavior</th><th>Expected result</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Create, retrieve, update, and delete a book</td><td>201 / 200</td><td>Passed</td></tr>
+        <tr><td>Reject missing required fields on create and update</td><td>400</td><td>Passed</td></tr>
+        <tr><td>Search and pagination</td><td>200 with matching data/metadata</td><td>Passed</td></tr>
+        <tr><td>Invalid ID and malformed JSON</td><td>400 JSON error</td><td>Passed</td></tr>
+        <tr><td>Unknown route and missing book</td><td>404 JSON error</td><td>Passed</td></tr>
+      </tbody>
+    </table>
+
+    <h2>8. Deployment and submission status</h2>
+    <p class="note">
+      <span class="status">Public deployment is not yet configured.</span>
+      The local URL only works on the development machine and is not a public live
+      URL. A MongoDB Atlas database and a cloud web service must be configured
+      before a public URL can be submitted. No public deployment is claimed here.
+    </p>
+    <p>
+      Source files, environment template, automated tests, and the Postman
+      collection are included in the project archive. The real <code>.env</code>
+      credentials and <code>node_modules</code> are intentionally excluded. The
+      archive includes a credential-free local <code>.env</code> template.
+    </p>
+    <p class="small">
+      Before submitting, complete the student details on the title page and add
+      the actual public API URL after deployment.
+    </p>
+  </section>
+</body>
+</html>
